@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Nexus Communication - Orders</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#0b0b0b;
+    color:#f5f5f5;
+}
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:250px;
+    height:100vh;
+    background:#080808;
+    border-right:1px solid #292929;
+    padding:22px 14px;
+    z-index:1000;
+    transition:.3s;
+}
+
+.brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 10px 25px;
+    border-bottom:1px solid #292929;
+    margin-bottom:22px;
+}
+
+.logo-mark{
+    width:48px;
+    height:48px;
+    border:2px solid #d4af37;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#d4af37;
+    font-size:23px;
+    font-weight:bold;
+    box-shadow:0 0 15px rgba(212,175,55,.15);
+}
+
+.brand-text{
+    color:#fff;
+}
+
+.brand-text strong{
+    display:block;
+    font-size:18px;
+    letter-spacing:1px;
+}
+
+.brand-text small{
+    color:#d4af37;
+    font-size:10px;
+    letter-spacing:2px;
+}
+
+.nav-title{
+    color:#777;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    padding:0 12px;
+    margin-bottom:10px;
+}
+
+.nav{
+    margin-bottom:7px;
+}
+
+.nav a{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:13px 14px;
+    color:#bdbdbd;
+    text-decoration:none;
+    border-radius:9px;
+    margin-bottom:5px;
+    transition:.2s;
+    font-size:14px;
+}
+
+.nav a:hover{
+    background:#1d1d1d;
+    color:#fff;
+}
+
+.nav a.active{
+    background:linear-gradient(
+        90deg,
+        #d4af37,
+        #b88a18
+    );
+    color:#111;
+    font-weight:bold;
+    box-shadow:0 5px 18px rgba(212,175,55,.18);
+}
+
+.icon{
+    width:24px;
+    text-align:center;
+    font-size:18px;
+}
+
+.logout{
+    position:absolute;
+    bottom:22px;
+    left:14px;
+    right:14px;
+}
+
+.toggle{
+    position:absolute;
+    right:-14px;
+    top:30px;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    border:1px solid #d4af37;
+    background:#111;
+    color:#d4af37;
+    cursor:pointer;
+    z-index:10;
+}
+
+.sidebar.collapsed{
+    width:78px;
+}
+
+.sidebar.collapsed .brand-text,
+.sidebar.collapsed .nav-title,
+.sidebar.collapsed .nav a span{
+    display:none;
+}
+
+.sidebar.collapsed .brand{
+    justify-content:center;
+}
+
+.sidebar.collapsed .nav a{
+    justify-content:center;
+}
+
+/* ================= MAIN ================= */
+
+.main{
+    margin-left:250px;
+    padding:30px;
+    transition:.3s;
+}
+
+.main.expanded{
+    margin-left:78px;
+}
+
+/* ================= HEADER ================= */
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.header h1{
+    margin:0;
+    font-size:28px;
+}
+
+.header p{
+    color:#999;
+    margin-top:7px;
+}
+
+/* ================= NOTIFICATION ================= */
+
+.header-right{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.notification-wrapper{
+    position:relative;
+}
+
+.notification-btn{
+    width:45px;
+    height:45px;
+    border-radius:12px;
+    border:1px solid #292929;
+    background:#151515;
+    color:#d4af37;
+    font-size:20px;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.notification-btn:hover{
+    border-color:#d4af37;
+    box-shadow:0 0 15px rgba(212,175,55,.15);
+}
+
+.notification-count{
+    position:absolute;
+    right:-5px;
+    top:-5px;
+    min-width:20px;
+    height:20px;
+    padding:0 5px;
+    border-radius:20px;
+    background:#d4af37;
+    color:#111;
+    font-size:11px;
+    font-weight:bold;
+    display:none;
+    align-items:center;
+    justify-content:center;
+}
+
+/* NOTIFICATION PANEL */
+
+.notification-panel{
+    position:absolute;
+    right:0;
+    top:55px;
+    width:350px;
+    background:#151515;
+    border:1px solid #333;
+    border-radius:14px;
+    box-shadow:0 15px 40px rgba(0,0,0,.5);
+    display:none;
+    z-index:2000;
+    overflow:hidden;
+}
+
+.notification-panel.show{
+    display:block;
+}
+
+.notification-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:16px;
+    border-bottom:1px solid #333;
+}
+
+.notification-head strong{
+    color:#d4af37;
+}
+
+.notification-head button{
+    background:none;
+    border:none;
+    color:#999;
+    cursor:pointer;
+}
+
+.notification-list{
+    max-height:350px;
+    overflow-y:auto;
+}
+
+.notification-item{
+    padding:14px 16px;
+    border-bottom:1px solid #292929;
+    cursor:pointer;
+}
+
+.notification-item:hover{
+    background:#1c1c1c;
+}
+
+.notification-item strong{
+    color:#fff;
+}
+
+.notification-item small{
+    display:block;
+    color:#777;
+    margin-top:5px;
+}
+
+.no-notifications{
+    padding:30px;
+    text-align:center;
+    color:#777;
+}
+
+/* ================= TOAST ================= */
+
+.toast-container{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    z-index:5000;
+}
+
+.toast{
+    min-width:300px;
+    background:#151515;
+    border:1px solid #d4af37;
+    border-left:5px solid #d4af37;
+    color:#fff;
+    padding:15px 18px;
+    border-radius:10px;
+    margin-top:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+    animation:toastIn .3s ease;
+}
+
+.toast strong{
+    color:#d4af37;
+}
+
+.toast small{
+    display:block;
+    color:#aaa;
+    margin-top:4px;
+}
+
+@keyframes toastIn{
+    from{
+        transform:translateX(120%);
+        opacity:0;
+    }
+    to{
+        transform:translateX(0);
+        opacity:1;
+    }
+}
+
+/* ================= RESTAURANT SELECT ================= */
+
+.restaurant-select{
+    background:#151515;
+    border:1px solid #292929;
+    padding:20px;
+    border-radius:14px;
+    margin-bottom:20px;
+    box-shadow:0 5px 20px rgba(0,0,0,.25);
+}
+
+.restaurant-select label{
+    display:block;
+    color:#d4af37;
+    font-weight:bold;
+    margin-bottom:9px;
+}
+
+select{
+    width:100%;
+    padding:13px;
+    background:#0d0d0d;
+    color:#fff;
+    border:1px solid #444;
+    border-radius:8px;
+    outline:none;
+}
+
+select:focus{
+    border-color:#d4af37;
+}
+
+/* ================= LAYOUT ================= */
+
+.order-layout{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+
+/* ================= BOX ================= */
+
+.menu-box,
+.order-box,
+.history{
+    background:#151515;
+    border:1px solid #292929;
+    padding:22px;
+    border-radius:15px;
+    box-shadow:0 5px 20px rgba(0,0,0,.25);
+}
+
+.menu-box h2,
+.order-box h2,
+.history h2{
+    margin-top:0;
+}
+
+/* ================= CATEGORY ================= */
+
+.category{
+    margin-bottom:25px;
+}
+
+.category-title{
+    color:#d4af37;
+    font-size:19px;
+    font-weight:bold;
+    padding-bottom:10px;
+    border-bottom:1px solid #333;
+    margin-bottom:10px;
+}
+
+/* ================= MENU ITEM ================= */
+
+.menu-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    background:#101010;
+    border:1px solid #292929;
+    border-radius:9px;
+    margin-bottom:9px;
+    transition:.2s;
+}
+
+.menu-item:hover{
+    border-color:#d4af37;
+    transform:translateY(-1px);
+}
+
+.item-name{
+    color:#fff;
+    font-weight:bold;
+}
+
+.item-description{
+    color:#888;
+    font-size:12px;
+    margin-top:5px;
+}
+
+.item-price{
+    color:#d4af37;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+.add-btn{
+    border:1px solid #d4af37;
+    background:#d4af37;
+    color:#111;
+    padding:8px 14px;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.add-btn:hover{
+    background:#f0d77a;
+}
+
+/* ================= ORDER BOX ================= */
+
+.order-box{
+    position:sticky;
+    top:20px;
+    height:max-content;
+}
+
+.order-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid #333;
+    padding-bottom:13px;
+}
+
+.clear{
+    border:1px solid #7f1d1d;
+    background:#2a1111;
+    color:#f87171;
+    padding:7px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.empty{
+    text-align:center;
+    color:#777;
+    padding:40px 10px;
+}
+
+/* ================= CART ================= */
+
+.cart-item{
+    padding:14px 0;
+    border-bottom:1px solid #292929;
+}
+
+.cart-top{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.cart-name{
+    font-weight:bold;
+}
+
+.cart-price{
+    color:#d4af37;
+    font-weight:bold;
+}
+
+.quantity{
+    display:flex;
+    gap:7px;
+    align-items:center;
+    margin-top:9px;
+}
+
+.quantity button{
+    width:29px;
+    height:29px;
+    border:1px solid #444;
+    border-radius:5px;
+    cursor:pointer;
+    background:#222;
+    color:#fff;
+}
+
+.quantity button:hover{
+    border-color:#d4af37;
+    color:#d4af37;
+}
+
+.quantity .remove{
+    background:#2a1111;
+    border-color:#7f1d1d;
+    color:#f87171;
+}
+
+/* ================= CUSTOMER ================= */
+
+.customer{
+    margin-top:18px;
+}
+
+.customer input{
+    width:100%;
+    padding:12px;
+    background:#0d0d0d;
+    color:#fff;
+    border:1px solid #333;
+    border-radius:7px;
+    margin-bottom:9px;
+    outline:none;
+}
+
+.customer input:focus{
+    border-color:#d4af37;
+}
+
+.customer input::placeholder{
+    color:#777;
+}
+
+/* ================= TOTAL ================= */
+
+.total{
+    border-top:1px solid #333;
+    margin-top:15px;
+    padding-top:15px;
+}
+
+.total-row{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:10px;
+}
+
+.total-final{
+    font-size:22px;
+    font-weight:bold;
+    color:#d4af37;
+}
+
+.done-btn{
+    width:100%;
+    border:1px solid #d4af37;
+    background:#d4af37;
+    color:#111;
+    padding:15px;
+    border-radius:9px;
+    cursor:pointer;
+    font-weight:bold;
+    font-size:15px;
+    margin-top:10px;
+}
+
+.done-btn:hover{
+    background:#f0d77a;
+}
+
+/* ================= HISTORY ================= */
+
+.history{
+    margin-top:25px;
+}
+
+.history-item{
+    border:1px solid #292929;
+    background:#101010;
+    padding:14px;
+    border-radius:9px;
+    margin-bottom:8px;
+}
+
+.history-item strong{
+    color:#d4af37;
+}
+
+.history-item small{
+    color:#777;
+}
+
+.completed{
+    color:#22c55e !important;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:900px){
+
+    .sidebar{
+        width:78px;
+    }
+
+    .brand-text,
+    .nav-title,
+    .nav a span{
+        display:none;
+    }
+
+    .brand{
+        justify-content:center;
+    }
+
+    .nav a{
+        justify-content:center;
+    }
+
+    .main{
+        margin-left:78px;
+    }
+
+    .order-layout{
+        grid-template-columns:1fr;
+    }
+
+    .order-box{
+        position:static;
+    }
+}
+
+@media(max-width:600px){
+
+    .main{
+        padding:18px;
+    }
+
+    .menu-item{
+        align-items:flex-start;
+        gap:10px;
+    }
+
+    .notification-panel{
+        width:290px;
+    }
+
+}
+
+/* ================= NOTIFICATION ANIMATION ================= */
+
+.notification-btn.ringing{
+    animation:ring .5s ease;
+}
+
+@keyframes ring{
+    0%{transform:rotate(0)}
+    25%{transform:rotate(12deg)}
+    50%{transform:rotate(-12deg)}
+    75%{transform:rotate(8deg)}
+    100%{transform:rotate(0)}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= SIDEBAR ================= -->
+
+<div class="sidebar" id="sidebar">
+
+    <button
+        class="toggle"
+        onclick="toggleSidebar()"
+        id="toggleBtn">
+        ‹
+    </button>
+
+    <div class="brand">
+
+        <div class="logo-mark">
+            N
+        </div>
+
+        <div class="brand-text">
+            <strong>NEXUS</strong>
+            <small>COMMUNICATION</small>
+        </div>
+
+    </div>
+
+    <div class="nav-title">
+        MAIN MENU
+    </div>
+
+    <div class="nav">
+        <a href="index.html">
+            <div class="icon">🏠</div>
+            <span>Dashboard</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="orders.html" class="active">
+            <div class="icon">🛒</div>
+            <span>Orders</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="restaurants.html">
+            <div class="icon">🍴</div>
+            <span>Restaurants</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="customers.html">
+            <div class="icon">👥</div>
+            <span>Customers</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="employees.html">
+            <div class="icon">👔</div>
+            <span>Employees</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="reports.html">
+            <div class="icon">📊</div>
+            <span>Reports</span>
+        </a>
+    </div>
+
+    <div class="nav">
+        <a href="settings.html">
+            <div class="icon">⚙️</div>
+            <span>Settings</span>
+        </a>
+    </div>
+
+    <div class="logout">
+
+        <div class="nav">
+
+            <a
+                href="#"
+                onclick="logout(event)">
+
+                <div class="icon">🚪</div>
+                <span>Logout</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= MAIN ================= -->
+
+<div class="main" id="main">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div>
+            <h1>🛒 Orders</h1>
+
+            <p>
+                Create and manage restaurant orders.
+            </p>
+        </div>
+
+        <!-- NOTIFICATION -->
+
+        <div class="header-right">
+
+            <div class="notification-wrapper">
+
+                <button
+                    class="notification-btn"
+                    id="notificationBtn"
+                    onclick="toggleNotifications()">
+
+                    🔔
+
+                </button>
+
+                <div
+                    class="notification-count"
+                    id="notificationCount">
+
+                    0
+
+                </div>
+
+                <div
+                    class="notification-panel"
+                    id="notificationPanel">
+
+                    <div class="notification-head">
+
+                        <strong>
+                            🔔 Notifications
+                        </strong>
+
+                        <button
+                            onclick="markNotificationsRead()">
+
+                            Mark all read
+
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="notification-list"
+                        id="notificationList">
+
+                        <div class="no-notifications">
+                            No new notifications.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- RESTAURANT -->
+
+    <div class="restaurant-select">
+
+        <label>
+            🍴 Select Restaurant
+        </label>
+
+        <select
+            id="restaurantSelect"
+            onchange="loadMenu()">
+
+            <option value="">
+                -- Select Restaurant --
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- MENU + ORDER -->
+
+    <div class="order-layout">
+
+        <!-- MENU -->
+
+        <div class="menu-box">
+
+            <h2>
+                🍔 Menu
+            </h2>
+
+            <div id="menuContainer">
+
+                <div class="empty">
+                    Select a restaurant first.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CURRENT ORDER -->
+
+        <div class="order-box">
+
+            <div class="order-header">
+
+                <h2>
+                    Current Order
+                </h2>
+
+                <button
+                    class="clear"
+                    onclick="clearOrder()">
+
+                    Clear
+
+                </button>
+
+            </div>
+
+            <div id="cartContainer">
+
+                <div class="empty">
+                    No items added.
+                </div>
+
+            </div>
+
+            <div class="customer">
+
+                <input
+                    id="customerName"
+                    placeholder="Customer name">
+
+                <input
+                    id="customerPhone"
+                    placeholder="Customer phone">
+
+            </div>
+
+            <div class="total">
+
+                <div class="total-row">
+
+                    <span>
+                        Items
+                    </span>
+
+                    <strong id="itemCount">
+                        0
+                    </strong>
+
+                </div>
+
+                <div class="total-row total-final">
+
+                    <span>
+                        Total
+                    </span>
+
+                    <span id="total">
+                        $0.00
+                    </span>
+
+                </div>
+
+                <button
+                    class="done-btn"
+                    onclick="completeOrder()">
+
+                    🔔 DONE / PLACE ORDER
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- HISTORY -->
+
+    <div class="history">
+
+        <h2>
+            📋 Recent Orders
+        </h2>
+
+        <div id="historyContainer"></div>
+
+    </div>
+
+</div>
+
+<!-- TOAST -->
+
+<div
+    class="toast-container"
+    id="toastContainer">
+</div>
+
+<script>
+
+/* =====================================================
+   DATA
+===================================================== */
+
+let restaurants =
+JSON.parse(
+    localStorage.getItem("nexusRestaurants")
+) || [];
+
+let orders =
+JSON.parse(
+    localStorage.getItem("nexusOrders")
+) || [];
+
+let cart = [];
+
+/* =====================================================
+   NOTIFICATIONS DATA
+===================================================== */
+
+let notifications =
+JSON.parse(
+    localStorage.getItem("nexusNotifications")
+) || [];
+
+let lastKnownOrderCount = orders.length;
+
+
+/* =====================================================
+   SIDEBAR
+===================================================== */
+
+function toggleSidebar(){
+
+    const sidebar =
+    document.getElementById("sidebar");
+
+    const main =
+    document.getElementById("main");
+
+    const button =
+    document.getElementById("toggleBtn");
+
+    sidebar.classList.toggle("collapsed");
+
+    main.classList.toggle("expanded");
+
+    if(
+        sidebar.classList.contains("collapsed")
+    ){
+
+        button.innerHTML="›";
+
+    }else{
+
+        button.innerHTML="‹";
+
+    }
+
+}
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout(event){
+
+    if(event){
+        event.preventDefault();
+    }
+
+    const confirmLogout =
+    confirm(
+        "Are you sure you want to logout?"
+    );
+
+    if(confirmLogout){
+
+        localStorage.removeItem(
+            "nexusLoggedIn"
+        );
+
+        window.location.href =
+        "login.html";
+
+    }
+
+}
+
+
+/* =====================================================
+   LOAD RESTAURANTS
+===================================================== */
+
+function loadRestaurants(){
+
+    restaurants =
+    JSON.parse(
+        localStorage.getItem(
+            "nexusRestaurants"
+        )
+    ) || [];
+
+    const select =
+    document.getElementById(
+        "restaurantSelect"
+    );
+
+    select.innerHTML = `
+        <option value="">
+            -- Select Restaurant --
+        </option>
+    `;
+
+    restaurants.forEach(
+    function(restaurant,index){
+
+        if(
+            restaurant.status !== "Inactive"
+        ){
+
+            const option =
+            document.createElement("option");
+
+            option.value=index;
+
+            option.textContent =
+            restaurant.name;
+
+            select.appendChild(option);
+
+        }
+
+    });
+
+}
+
+
+/* =====================================================
+   LOAD MENU
+===================================================== */
+
+function loadMenu(){
+
+    const index =
+    document.getElementById(
+        "restaurantSelect"
+    ).value;
+
+    cart=[];
+
+    renderCart();
+
+    if(index===""){
+
+        document.getElementById(
+            "menuContainer"
+        ).innerHTML=`
+
+            <div class="empty">
+                Select a restaurant first.
+            </div>
+
+        `;
+
+        return;
+    }
+
+    const restaurant =
+    restaurants[index];
+
+    const container =
+    document.getElementById(
+        "menuContainer"
+    );
+
+    container.innerHTML="";
+
+    if(
+        !restaurant.categories ||
+        restaurant.categories.length===0
+    ){
+
+        container.innerHTML=`
+
+            <div class="empty">
+
+                This restaurant has no menu items yet.
+
+                <br><br>
+
+                Go to
+                <b>Restaurants → Menu</b>
+                and add items.
+
+            </div>
+
+        `;
+
+        return;
+    }
+
+    restaurant.categories.forEach(
+    function(category){
+
+        let html=`
+
+            <div class="category">
+
+                <div class="category-title">
+                    ${escapeHTML(category.name)}
+                </div>
+
+        `;
+
+        if(
+            !category.items ||
+            category.items.length===0
+        ){
+
+            html+=`
+
+                <div class="empty">
+                    No items in this category.
+                </div>
+
+            `;
+
+        }
+
+        if(category.items){
+
+            category.items.forEach(
+            function(item){
+
+                html+=`
+
+                    <div class="menu-item">
+
+                        <div>
+
+                            <div class="item-name">
+                                ${escapeHTML(item.name)}
+                            </div>
+
+                            <div class="item-description">
+                                ${escapeHTML(item.description || "")}
+                            </div>
+
+                        </div>
+
+                        <div style="text-align:right">
+
+                            <div class="item-price">
+
+                                $${Number(
+                                    item.price
+                                ).toFixed(2)}
+
+                            </div>
+
+                            <button
+                                class="add-btn"
+                                onclick='addItem(${JSON.stringify(item)})'>
+
+                                + Add
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            });
+
+        }
+
+        html+=`
+            </div>
+        `;
+
+        container.innerHTML += html;
+
+    });
+
+
+    /* DEALS */
+
+    if(
+        restaurant.deals &&
+        restaurant.deals.length>0
+    ){
+
+        let dealsHTML=`
+
+            <div class="category">
+
+                <div class="category-title">
+                    🎁 Deals & Offers
+                </div>
+
+        `;
+
+        restaurant.deals.forEach(
+        function(deal){
+
+            dealsHTML+=`
+
+                <div class="menu-item">
+
+                    <div>
+
+                        <div class="item-name">
+                            🎁 ${escapeHTML(deal.name)}
+                        </div>
+
+                        <div class="item-description">
+                            ${escapeHTML(deal.description || "")}
+                        </div>
+
+                    </div>
+
+                    <div style="text-align:right">
+
+                        <div class="item-price">
+
+                            $${Number(
+                                deal.price
+                            ).toFixed(2)}
+
+                        </div>
+
+                        <button
+                            class="add-btn"
+                            onclick='addDeal(${JSON.stringify(deal)})'>
+
+                            + Add
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+        dealsHTML+=`
+            </div>
+        `;
+
+        container.innerHTML +=
+        dealsHTML;
+
+    }
+
+}
+
+
+/* =====================================================
+   ADD ITEM
+===================================================== */
+
+function addItem(item){
+
+    playTing();
+
+    const existing =
+    cart.find(
+        x =>
+        x.name === item.name &&
+        x.type === "item"
+    );
+
+    if(existing){
+
+        existing.quantity++;
+
+    }else{
+
+        cart.push({
+
+            name:item.name,
+
+            price:Number(
+                item.price
+            ),
+
+            quantity:1,
+
+            type:"item"
+
+        });
+
+    }
+
+    renderCart();
+
+}
+
+
+/* =====================================================
+   ADD DEAL
+===================================================== */
+
+function addDeal(deal){
+
+    playTing();
+
+    const existing =
+    cart.find(
+        x =>
+        x.name === "🎁 "+deal.name &&
+        x.type === "deal"
+    );
+
+    if(existing){
+
+        existing.quantity++;
+
+    }else{
+
+        cart.push({
+
+            name:"🎁 "+deal.name,
+
+            price:Number(
+                deal.price
+            ),
+
+            quantity:1,
+
+            type:"deal"
+
+        });
+
+    }
+
+    renderCart();
+
+}
+
+
+/* =====================================================
+   CART
+===================================================== */
+
+function renderCart(){
+
+    const container =
+    document.getElementById(
+        "cartContainer"
+    );
+
+    let count=0;
+    let total=0;
+
+    if(cart.length===0){
+
+        container.innerHTML=`
+
+            <div class="empty">
+                No items added.
+            </div>
+
+        `;
+
+    }else{
+
+        container.innerHTML="";
+
+        cart.forEach(
+        function(item,index){
+
+            count +=
+            item.quantity;
+
+            total +=
+            item.price *
+            item.quantity;
+
+            container.innerHTML += `
+
+                <div class="cart-item">
+
+                    <div class="cart-top">
+
+                        <span class="cart-name">
+                            ${escapeHTML(item.name)}
+                        </span>
+
+                        <span class="cart-price">
+                            $${(
+                                item.price *
+                                item.quantity
+                            ).toFixed(2)}
+                        </span>
+
+                    </div>
+
+                    <div class="quantity">
+
+                        <button
+                            onclick="
+                            changeQuantity(
+                                ${index},
+                                -1
+                            )">
+
+                            −
+
+                        </button>
+
+                        <strong>
+                            ${item.quantity}
+                        </strong>
+
+                        <button
+                            onclick="
+                            changeQuantity(
+                                ${index},
+                                1
+                            )">
+
+                            +
+
+                        </button>
+
+                        <button
+                            class="remove"
+                            onclick="
+                            removeItem(
+                                ${index}
+                            )">
+
+                            🗑
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            `;
+
+        });
+
+    }
+
+    document.getElementById(
+        "itemCount"
+    ).textContent=count;
+
+    document.getElementById(
+        "total"
+    ).textContent=
+    "$"+total.toFixed(2);
+
+}
+
+
+/* =====================================================
+   QUANTITY
+===================================================== */
+
+function changeQuantity(index,change){
+
+    cart[index].quantity += change;
+
+    if(
+        cart[index].quantity <= 0
+    ){
+
+        cart.splice(index,1);
+
+        playTing();
+
+    }
+
+    renderCart();
+
+}
+
+
+/* =====================================================
+   REMOVE
+===================================================== */
+
+function removeItem(index){
+
+    cart.splice(index,1);
+
+    playTing();
+
+    renderCart();
+
+}
+
+
+/* =====================================================
+   CLEAR
+===================================================== */
+
+function clearOrder(){
+
+    if(cart.length===0){
+        return;
+    }
+
+    cart=[];
+
+    renderCart();
+
+}
+
+
+/* =====================================================
+   COMPLETE ORDER
+===================================================== */
+
+function completeOrder(){
+
+    const restaurantIndex =
+    document.getElementById(
+        "restaurantSelect"
+    ).value;
+
+    if(
+        restaurantIndex === ""
+    ){
+
+        alert(
+            "Please select a restaurant."
+        );
+
+        return;
+
+    }
+
+    if(
+        cart.length === 0
+    ){
+
+        alert(
+            "Please add items to the order."
+        );
+
+        return;
+
+    }
+
+    const restaurant =
+    restaurants[restaurantIndex];
+
+    let total=0;
+
+    cart.forEach(
+    function(item){
+
+        total +=
+        item.price *
+        item.quantity;
+
+    });
+
+    const order={
+
+        id:
+        "NX-"+Date.now(),
+
+        restaurant:
+        restaurant.name,
+
+        customer:
+        document.getElementById(
+            "customerName"
+        ).value ||
+        "Walk-in Customer",
+
+        phone:
+        document.getElementById(
+            "customerPhone"
+        ).value,
+
+        items:
+        JSON.parse(
+            JSON.stringify(cart)
+        ),
+
+        total:
+        total,
+
+        status:
+        "Completed",
+
+        date:
+        new Date().toLocaleString()
+
+    };
+
+    orders.unshift(order);
+
+    localStorage.setItem(
+        "nexusOrders",
+        JSON.stringify(orders)
+    );
+
+    /* CREATE NOTIFICATION */
+
+    createNotification({
+
+        title:"New Order Completed",
+
+        message:
+        order.id+
+        " • "+
+        order.restaurant+
+        " • $"+
+        total.toFixed(2),
+
+        orderId:
+        order.id
+
+    });
+
+    playTing();
+
+    showToast(
+        "Order Completed",
+        order.id+
+        " • $"+
+        total.toFixed(2)
+    );
+
+    alert(
+        "🔔 ORDER DONE!\n\n"+
+        "Order: "+order.id+
+        "\nRestaurant: "+
+        restaurant.name+
+        "\nTotal: $"+
+        total.toFixed(2)
+    );
+
+    cart=[];
+
+    document.getElementById(
+        "customerName"
+    ).value="";
+
+    document.getElementById(
+        "customerPhone"
+    ).value="";
+
+    renderCart();
+
+    displayHistory();
+
+    lastKnownOrderCount =
+    orders.length;
+
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+function displayHistory(){
+
+    orders =
+    JSON.parse(
+        localStorage.getItem(
+            "nexusOrders"
+        )
+    ) || [];
+
+    const container =
+    document.getElementById(
+        "historyContainer"
+    );
+
+    container.innerHTML="";
+
+    if(
+        orders.length===0
+    ){
+
+        container.innerHTML=`
+
+            <div class="empty">
+                No orders yet.
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    orders
+    .slice(0,10)
+    .forEach(
+    function(order){
+
+        container.innerHTML += `
+
+            <div class="history-item">
+
+                <strong>
+                    ${escapeHTML(order.id)}
+                </strong>
+
+                <br>
+
+                🍴 ${escapeHTML(order.restaurant)}
+
+                <br>
+
+                👤 ${escapeHTML(order.customer)}
+
+                <br>
+
+                💰 $${Number(
+                    order.total
+                ).toFixed(2)}
+
+                <br>
+
+                <small>
+                    ${escapeHTML(order.date)}
+                </small>
+
+                <br>
+
+                <strong class="completed">
+                    ✓ ${escapeHTML(order.status)}
+                </strong>
+
+            </div>
+
+        `;
+
+    });
+
+}
+
+
+/* =====================================================
+   TING SOUND
+===================================================== */
+
+let audioContext=null;
+
+function playTing(){
+
+    try{
+
+        const AudioContext =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+        if(!AudioContext){
+            return;
+        }
+
+        if(!audioContext){
+
+            audioContext =
+            new AudioContext();
+
+        }
+
+        if(
+            audioContext.state ===
+            "suspended"
+        ){
+
+            audioContext.resume();
+
+        }
+
+        const oscillator =
+        audioContext.createOscillator();
+
+        const gain =
+        audioContext.createGain();
+
+        oscillator.type="sine";
+
+        oscillator.frequency.setValueAtTime(
+            900,
+            audioContext.currentTime
+        );
+
+        oscillator.frequency.exponentialRampToValueAtTime(
+            1400,
+            audioContext.currentTime+0.12
+        );
+
+        gain.gain.setValueAtTime(
+            0.0001,
+            audioContext.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.25,
+            audioContext.currentTime+0.01
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.0001,
+            audioContext.currentTime+0.4
+        );
+
+        oscillator.connect(gain);
+
+        gain.connect(
+            audioContext.destination
+        );
+
+        oscillator.start();
+
+        oscillator.stop(
+            audioContext.currentTime+0.4
+        );
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+
+/* =====================================================
+   CREATE NOTIFICATION
+===================================================== */
+
+function createNotification(data){
+
+    notifications.unshift({
+
+        id:
+        "NT-"+Date.now(),
+
+        title:
+        data.title,
+
+        message:
+        data.message,
+
+        orderId:
+        data.orderId || "",
+
+        time:
+        new Date().toLocaleString(),
+
+        read:false
+
+    });
+
+    /* Keep last 50 */
+
+    notifications =
+    notifications.slice(0,50);
+
+    localStorage.setItem(
+        "nexusNotifications",
+        JSON.stringify(notifications)
+    );
+
+    renderNotifications();
+
+}
+
+
+/* =====================================================
+   RENDER NOTIFICATIONS
+===================================================== */
+
+function renderNotifications(){
+
+    const list =
+    document.getElementById(
+        "notificationList"
+    );
+
+    const count =
+    document.getElementById(
+        "notificationCount"
+    );
+
+    const unread =
+    notifications.filter(
+        n => !n.read
+    ).length;
+
+    if(unread>0){
+
+        count.style.display="flex";
+
+        count.textContent =
+        unread > 99 ? "99+" : unread;
+
+    }else{
+
+        count.style.display="none";
+
+    }
+
+    if(notifications.length===0){
+
+        list.innerHTML=`
+
+            <div class="no-notifications">
+                No notifications.
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+    list.innerHTML="";
+
+    notifications
+    .slice(0,20)
+    .forEach(
+    function(notification){
+
+        list.innerHTML += `
+
+            <div
+                class="notification-item"
+                onclick="
+                    openNotification(
+                        '${notification.id}'
+                    )">
+
+                <strong>
+                    ${escapeHTML(
+                        notification.title
+                    )}
+                </strong>
+
+                <div>
+                    ${escapeHTML(
+                        notification.message
+                    )}
+                </div>
+
+                <small>
+                    ${escapeHTML(
+                        notification.time
+                    )}
+                </small>
+
+            </div>
+
+        `;
+
+    });
+
+}
+
+
+/* =====================================================
+   OPEN NOTIFICATIONS
+===================================================== */
+
+function toggleNotifications(){
+
+    const panel =
+    document.getElementById(
+        "notificationPanel"
+    );
+
+    panel.classList.toggle("show");
+
+}
+
+
+function markNotificationsRead(){
+
+    notifications =
+    notifications.map(
+    function(n){
+
+        n.read=true;
+
+        return n;
+
+    });
+
+    localStorage.setItem(
+        "nexusNotifications",
+        JSON.stringify(
+            notifications
+        )
+    );
+
+    renderNotifications();
+
+}
+
+
+/* =====================================================
+   OPEN ONE NOTIFICATION
+===================================================== */
+
+function openNotification(id){
+
+    notifications =
+    notifications.map(
+    function(n){
+
+        if(n.id===id){
+            n.read=true;
+        }
+
+        return n;
+
+    });
+
+    localStorage.setItem(
+        "nexusNotifications",
+        JSON.stringify(
+            notifications
+        )
+    );
+
+    renderNotifications();
+
+}
+
+
+/* =====================================================
+   TOAST
+===================================================== */
+
+function showToast(title,message){
+
+    const container =
+    document.getElementById(
+        "toastContainer"
+    );
+
+    const toast =
+    document.createElement("div");
+
+    toast.className="toast";
+
+    toast.innerHTML=`
+
+        <strong>
+            🔔 ${escapeHTML(title)}
+        </strong>
+
+        <small>
+            ${escapeHTML(message)}
+        </small>
+
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(
+    function(){
+
+        toast.remove();
+
+    },5000);
+
+}
+
+
+/* =====================================================
+   CHECK FOR NEW ORDERS
+===================================================== */
+
+function checkForNewOrders(){
+
+    const currentOrders =
+    JSON.parse(
+        localStorage.getItem(
+            "nexusOrders"
+        )
+    ) || [];
+
+    if(
+        currentOrders.length >
+        lastKnownOrderCount
+    ){
+
+        const newOrders =
+        currentOrders.slice(
+            0,
+            currentOrders.length -
+            lastKnownOrderCount
+        );
+
+        /*
+         * Do not notify orders created
+         * on this same page because
+         * completeOrder() already does it.
+         */
+
+        if(
+            lastKnownOrderCount !==
+            orders.length
+        ){
+
+            newOrders.forEach(
+            function(order){
+
+                createNotification({
+
+                    title:
+                    "New Order Received",
+
+                    message:
+                    order.id+
+                    " • "+
+                    order.restaurant+
+                    " • $"+
+                    Number(
+                        order.total
+                    ).toFixed(2),
+
+                    orderId:
+                    order.id
+
+                });
+
+                playTing();
+
+                showToast(
+                    "New Order Received",
+                    order.id+
+                    " • $"+
+                    Number(
+                        order.total
+                    ).toFixed(2)
+                );
+
+            });
+
+        }
+
+        orders =
+        currentOrders;
+
+        displayHistory();
+
+        lastKnownOrderCount =
+        currentOrders.length;
+
+        ringNotification();
+
+    }
+
+}
+
+
+/* =====================================================
+   NOTIFICATION BELL ANIMATION
+===================================================== */
+
+function ringNotification(){
+
+    const btn =
+    document.getElementById(
+        "notificationBtn"
+    );
+
+    btn.classList.remove("ringing");
+
+    void btn.offsetWidth;
+
+    btn.classList.add("ringing");
+
+    setTimeout(
+    function(){
+
+        btn.classList.remove("ringing");
+
+    },600);
+
+}
+
+
+/* =====================================================
+   STORAGE EVENT
+===================================================== */
+
+window.addEventListener(
+    "storage",
+    function(event){
+
+        if(
+            event.key ===
+            "nexusOrders"
+        ){
+
+            checkForNewOrders();
+
+        }
+
+        if(
+            event.key ===
+            "nexusNotifications"
+        ){
+
+            notifications =
+            JSON.parse(
+                event.newValue
+            ) || [];
+
+            renderNotifications();
+
+        }
+
+        if(
+            event.key ===
+            "nexusRestaurants"
+        ){
+
+            loadRestaurants();
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   HTML SAFETY
+===================================================== */
+
+function escapeHTML(value){
+
+    return String(value ?? "")
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+    .replace(/'/g,"&#039;");
+
+}
+
+
+/* =====================================================
+   CLOSE NOTIFICATION WHEN CLICK OUTSIDE
+===================================================== */
+
+document.addEventListener(
+    "click",
+    function(event){
+
+        const wrapper =
+        document.querySelector(
+            ".notification-wrapper"
+        );
+
+        const panel =
+        document.getElementById(
+            "notificationPanel"
+        );
+
+        if(
+            wrapper &&
+            !wrapper.contains(event.target)
+        ){
+
+            panel.classList.remove("show");
+
+        }
+
+    }
+);
+
+
+/* =====================================================
+   START
+===================================================== */
+
+loadRestaurants();
+
+displayHistory();
+
+renderNotifications();
+
+/*
+ * Check every 2 seconds.
+ * This allows the page to notice
+ * new orders stored by another page.
+ */
+
+setInterval(
+    checkForNewOrders,
+    2000
+);
+
+</script>
+
+</body>
+</html>

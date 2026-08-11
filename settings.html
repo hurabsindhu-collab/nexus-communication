@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Nexus Communication - Settings</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script src="auth.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1f2937;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 245px;
+            height: 100vh;
+            background: #151b2c;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: bold;
+            padding: 0 15px;
+            margin-bottom: 35px;
+        }
+
+        .logo span {
+            color: #5b8def;
+        }
+
+        .menu {
+            margin-bottom: 8px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 15px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .menu i {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .topbar p {
+            color: #6b7280;
+        }
+
+        .profile {
+            background: white;
+            padding: 10px 18px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+            font-size: 19px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .section h2 i {
+            margin-right: 8px;
+            color: #3b82f6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #3b82f6;
+        }
+
+        .save-btn {
+            margin-top: 20px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .save-btn:hover {
+            background: #2563eb;
+        }
+
+        .danger {
+            border: 1px solid #fecaca;
+        }
+
+        .danger h2 i {
+            color: #dc2626;
+        }
+
+        .logout-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            background: #dcfce7;
+            color: #15803d;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 800px) {
+
+            .sidebar {
+                width: 70px;
+                padding: 20px 8px;
+            }
+
+            .logo {
+                font-size: 0;
+            }
+
+            .logo span {
+                font-size: 20px;
+            }
+
+            .menu a span {
+                display: none;
+            }
+
+            .menu a {
+                justify-content: center;
+            }
+
+            .main {
+                margin-left: 70px;
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            NEXUS <span>●</span>
+        </div>
+
+        <div class="menu">
+            <a href="index.html">
+                <i class="fa-solid fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="orders.html">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span>Orders</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="customers.html">
+                <i class="fa-solid fa-users"></i>
+                <span>Customers</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="employees.html">
+                <i class="fa-solid fa-user-tie"></i>
+                <span>Employees</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="reports.html">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Reports</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="settings.html" class="active">
+                <i class="fa-solid fa-gear"></i>
+                <span>Settings</span>
+            </a>
+        </div>
+
+        <div class="menu">
+            <a href="#" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- MAIN -->
+
+    <div class="main">
+
+        <div class="topbar">
+
+            <div>
+                <h1>Settings</h1>
+                <p>Manage your Nexus Communication settings</p>
+            </div>
+
+            <div class="profile">
+                <i class="fa-solid fa-user"></i>
+                Admin
+            </div>
+
+        </div>
+
+
+        <!-- COMPANY SETTINGS -->
+
+        <div class="section">
+
+            <h2>
+                <i class="fa-solid fa-building"></i>
+                Company Information
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Company Name</label>
+
+                    <input
+                        type="text"
+                        id="companyName"
+                        placeholder="Nexus Communication">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Company Email</label>
+
+                    <input
+                        type="email"
+                        id="companyEmail"
+                        placeholder="admin@nexus.com">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Phone Number</label>
+
+                    <input
+                        type="text"
+                        id="companyPhone"
+                        placeholder="+92 300 0000000">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Company Website</label>
+
+                    <input
+                        type="text"
+                        id="companyWebsite"
+                        placeholder="www.nexuscommunication.com">
+
+                </div>
+
+            </div>
+
+            <button class="save-btn" onclick="saveCompany()">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Company Settings
+            </button>
+
+            <div class="message" id="companyMessage">
+                Company settings saved successfully.
+            </div>
+
+        </div>
+
+
+        <!-- ADMIN SETTINGS -->
+
+        <div class="section">
+
+            <h2>
+                <i class="fa-solid fa-user-shield"></i>
+                Admin Profile
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Admin Name</label>
+
+                    <input
+                        type="text"
+                        id="adminName"
+                        placeholder="Admin">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Admin Email</label>
+
+                    <input
+                        type="email"
+                        id="adminEmail"
+                        placeholder="admin@nexus.com">
+
+                </div>
+
+            </div>
+
+            <button class="save-btn" onclick="saveAdmin()">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Admin Profile
+            </button>
+
+            <div class="message" id="adminMessage">
+                Admin profile saved successfully.
+            </div>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="section">
+
+            <h2>
+                <i class="fa-solid fa-lock"></i>
+                Change Password
+            </h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>New Password</label>
+
+                    <input
+                        type="password"
+                        id="newPassword"
+                        placeholder="Enter new password">
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Confirm Password</label>
+
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm new password">
+
+                </div>
+
+            </div>
+
+            <button class="save-btn" onclick="changePassword()">
+                <i class="fa-solid fa-key"></i>
+                Change Password
+            </button>
+
+            <div class="message" id="passwordMessage">
+                Password changed successfully.
+            </div>
+
+        </div>
+
+
+        <!-- DANGER ZONE -->
+
+        <div class="section danger">
+
+            <h2>
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Account
+            </h2>
+
+            <p>
+                When you are finished using the system,
+                make sure to logout.
+            </p>
+
+            <button class="logout-btn" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        // LOAD SAVED COMPANY SETTINGS
+
+        const companySettings =
+            JSON.parse(
+                localStorage.getItem("nexusCompany")
+            ) || {};
+
+
+        document.getElementById("companyName").value =
+            companySettings.name || "Nexus Communication";
+
+        document.getElementById("companyEmail").value =
+            companySettings.email || "";
+
+        document.getElementById("companyPhone").value =
+            companySettings.phone || "";
+
+        document.getElementById("companyWebsite").value =
+            companySettings.website || "";
+
+
+        // LOAD ADMIN SETTINGS
+
+        const adminSettings =
+            JSON.parse(
+                localStorage.getItem("nexusAdmin")
+            ) || {};
+
+
+        document.getElementById("adminName").value =
+            adminSettings.name || "Admin";
+
+        document.getElementById("adminEmail").value =
+            adminSettings.email || "admin@nexus.com";
+
+
+        // SAVE COMPANY
+
+        function saveCompany() {
+
+            const company = {
+
+                name:
+                    document.getElementById("companyName").value,
+
+                email:
+                    document.getElementById("companyEmail").value,
+
+                phone:
+                    document.getElementById("companyPhone").value,
+
+                website:
+                    document.getElementById("companyWebsite").value
+
+            };
+
+
+            localStorage.setItem(
+                "nexusCompany",
+                JSON.stringify(company)
+            );
+
+
+            const message =
+                document.getElementById("companyMessage");
+
+            message.style.display = "block";
+
+            setTimeout(function () {
+                message.style.display = "none";
+            }, 2500);
+        }
+
+
+        // SAVE ADMIN
+
+        function saveAdmin() {
+
+            const admin = {
+
+                name:
+                    document.getElementById("adminName").value,
+
+                email:
+                    document.getElementById("adminEmail").value
+
+            };
+
+
+            localStorage.setItem(
+                "nexusAdmin",
+                JSON.stringify(admin)
+            );
+
+
+            const message =
+                document.getElementById("adminMessage");
+
+            message.style.display = "block";
+
+            setTimeout(function () {
+                message.style.display = "none";
+            }, 2500);
+        }
+
+
+        // CHANGE PASSWORD
+
+        function changePassword() {
+
+            const newPassword =
+                document.getElementById("newPassword").value;
+
+            const confirmPassword =
+                document.getElementById("confirmPassword").value;
+
+
+            if (!newPassword || !confirmPassword) {
+
+                alert("Please enter both password fields.");
+
+                return;
+            }
+
+
+            if (newPassword !== confirmPassword) {
+
+                alert("Passwords do not match.");
+
+                return;
+            }
+
+
+            localStorage.setItem(
+                "nexusPassword",
+                newPassword
+            );
+
+
+            document.getElementById("newPassword").value = "";
+
+            document.getElementById("confirmPassword").value = "";
+
+
+            const message =
+                document.getElementById("passwordMessage");
+
+            message.style.display = "block";
+
+            setTimeout(function () {
+                message.style.display = "none";
+            }, 2500);
+        }
+
+    </script>
+
+</body>
+</html>
